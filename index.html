@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIYA AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08111f;color:white;font-family:Arial,sans-serif}
+header{padding:22px;background:#101d30;text-align:center}
+header h1{margin:0;color:#62c5ff}
+header p{color:#aabbd0;margin-bottom:0}
+#chat{height:65vh;overflow-y:auto;padding:16px}
+.msg{padding:12px 15px;margin:10px 0;border-radius:15px;max-width:85%;line-height:1.5}
+.user{background:#174b73;margin-left:auto}
+.bot{background:#192b40;margin-right:auto}
+footer{position:fixed;bottom:0;width:100%;padding:12px;background:#101d30}
+.controls{display:flex;gap:8px}
+input{flex:1;min-width:0;padding:14px;border-radius:12px;border:0;background:#23364c;color:white}
+button{border:0;border-radius:12px;padding:12px;background:#168bd0;color:white;font-size:16px}
+.tools{display:flex;justify-content:center;gap:10px;margin-top:10px}
+.tools button{background:#263c55;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>✦ SIYA AI</h1>
+<p>Your Personal AI Assistant</p>
+</header>
+
+<div id="chat">
+<div class="msg bot">Hello Babu! ❤️ Main Siya hoon. Aapka personal assistant. AI engine connect karne ke baad main aapse intelligent conversation kar paungi.</div>
+</div>
+
+<footer>
+<div class="controls">
+<input id="message" placeholder="Message Siya...">
+<button onclick="send()">➤</button>
+</div>
+<div class="tools">
+<button onclick="voice()">🎙 Voice</button>
+<button onclick="speakLast()">🔊 Speak</button>
+<button onclick="showMemory()">🧠 Memory</button>
+<button onclick="imageMode()">🎨 Image</button>
+</div>
+</footer>
+
+<script>
+const chat=document.getElementById("chat");
+let lastReply="Hello Babu! Main Siya hoon.";
+
+function add(text,type){
+ let d=document.createElement("div");
+ d.className="msg "+type;
+ d.textContent=text;
+ chat.appendChild(d);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function send(){
+ let box=document.getElementById("message");
+ let text=box.value.trim();
+ if(!text)return;
+ add(text,"user");
+ box.value="";
+ localStorage.setItem("siya_last_message",text);
+ lastReply="Babu, aapka message mil gaya. Agle step mein mera AI brain connect karenge. ❤️";
+ add(lastReply,"bot");
+}
+
+function voice(){
+ let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert("Voice recognition is not supported in this browser.");return;}
+ let r=new SR();
+ r.lang="hi-IN";
+ r.onresult=e=>{
+ document.getElementById("message").value=e.results[0][0].transcript;
+ send();
+ };
+ r.start();
+}
+
+function speakLast(){
+ let u=new SpeechSynthesisUtterance(lastReply);
+ u.lang="hi-IN";
+ speechSynthesis.speak(u);
+}
+
+function showMemory(){
+ let m=localStorage.getItem("siya_last_message");
+ alert("Last message: "+(m||"No memory yet"));
+}
+
+function imageMode(){
+ let p=prompt("What image would you like Siya to create?");
+ if(p)add("Image request saved: "+p+". Image engine will be connected next.","bot");
+}
+
+document.getElementById("message").addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+</script>
+</body>
+</html>
